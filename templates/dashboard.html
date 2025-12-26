@@ -1,0 +1,171 @@
+{% extends "base.html" %} {% block content %}
+
+<style>
+  .kpi-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+  }
+  .kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .bg-success-soft {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .bg-primary-soft {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  .bg-warning-soft {
+    background: #fef9c3;
+    color: #854d0e;
+  }
+
+  .chart-container {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+</style>
+
+<div class="container pb-5">
+  <div class="row mb-5">
+    <div class="col-12">
+      <h2 class="fw-bold text-dark mb-1">System Insights</h2>
+      <p class="text-muted">
+        Tracking OCR precision and verification engine performance.
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="card kpi-card border-0 shadow-sm p-4">
+        <div class="kpi-icon bg-success-soft">🎯</div>
+        <h6 class="text-muted small fw-bold text-uppercase">OCR Accuracy</h6>
+        <div class="d-flex align-items-baseline">
+          <h2 class="fw-bold mb-0">95.4</h2>
+          <span class="ms-1 text-success small fw-bold">%</span>
+        </div>
+        <div class="text-success small mt-2">↑ 1.2% from last run</div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card kpi-card border-0 shadow-sm p-4">
+        <div class="kpi-icon bg-primary-soft">📄</div>
+        <h6 class="text-muted small fw-bold text-uppercase">Processed</h6>
+        <div class="d-flex align-items-baseline">
+          <h2 class="fw-bold mb-0">128</h2>
+          <span class="ms-1 text-muted small">Units</span>
+        </div>
+        <div class="text-muted small mt-2">Total prescriptions analyzed</div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card kpi-card border-0 shadow-sm p-4">
+        <div class="kpi-icon bg-warning-soft">🛡️</div>
+        <h6 class="text-muted small fw-bold text-uppercase">Verification</h6>
+        <div class="d-flex align-items-baseline">
+          <h2 class="fw-bold mb-0">92.1</h2>
+          <span class="ms-1 text-warning small fw-bold">%</span>
+        </div>
+        <div class="text-muted small mt-2">Successful cross-matches</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-container shadow-sm p-4 p-md-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h5 class="fw-bold mb-0">Performance Trend</h5>
+      <select
+        class="form-select form-select-sm w-auto border-0 bg-light fw-semibold"
+      >
+        <option>Last 5 Runs</option>
+        <option>Last 30 Days</option>
+      </select>
+    </div>
+
+    <div style="position: relative; height: 300px">
+      <canvas id="dashboardChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ctx = document.getElementById("dashboardChart");
+
+  // Create Gradient
+  const gradient = ctx.getContext("2d").createLinearGradient(0, 0, 0, 400);
+  gradient.addColorStop(0, "rgba(37, 99, 235, 0.2)");
+  gradient.addColorStop(1, "rgba(37, 99, 235, 0)");
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: ["Run 1", "Run 2", "Run 3", "Run 4", "Run 5"],
+      datasets: [
+        {
+          label: "Accuracy Score",
+          data: [85, 88, 90, 92, 95.4],
+          fill: true,
+          backgroundColor: gradient,
+          borderColor: "#2563eb",
+          borderWidth: 3,
+          pointBackgroundColor: "#fff",
+          pointBorderColor: "#2563eb",
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          tension: 0.4,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }, // Hide legend for cleaner look
+        tooltip: {
+          backgroundColor: "#1e293b",
+          padding: 12,
+          titleFont: { size: 14, weight: "bold" },
+          cornerRadius: 8,
+          displayColors: false,
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#94a3b8", font: { weight: "500" } },
+        },
+        y: {
+          border: { dash: [4, 4] },
+          grid: { color: "#f1f5f9" },
+          beginAtZero: false,
+          min: 80,
+          ticks: {
+            stepSize: 5,
+            color: "#94a3b8",
+            callback: (value) => value + "%",
+          },
+        },
+      },
+    },
+  });
+</script>
+
+{% endblock %}

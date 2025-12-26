@@ -1,0 +1,193 @@
+{% extends "base.html" %} {% block content %}
+
+<style>
+  .result-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .status-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    height: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .data-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .medicine-table thead {
+    background-color: #f8fafc;
+  }
+  .confidence-bar {
+    height: 6px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    width: 100%;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .confidence-fill {
+    height: 100%;
+    background: var(--primary-blue);
+  }
+  .accordion-button:not(.collapsed) {
+    background-color: #f0f7ff;
+    color: #0d6efd;
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="col-xl-10">
+    <div
+      class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3"
+    >
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="/">Upload</a></li>
+            <li class="breadcrumb-item active">Analysis Results</li>
+          </ol>
+        </nav>
+        <h2 class="fw-bold mb-0">Analysis Complete ✨</h2>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/" class="btn btn-outline-primary rounded-pill px-4"
+          >New Scan</a
+        >
+        <button
+          class="btn btn-primary rounded-pill px-4 shadow-sm"
+          onclick="window.print()"
+        >
+          Print Report
+        </button>
+      </div>
+    </div>
+
+    <div class="card result-card shadow-sm border-0 mb-4">
+      <div class="card-body p-4 p-md-5">
+        <div class="row g-4 mb-5">
+          <div class="col-md-6">
+            <div class="status-card bg-light">
+              <span class="data-label">✨ Clarified Prescription</span>
+              <p
+                class="mb-0 fs-5 fw-medium text-dark"
+                style="white-space: pre-line"
+              >
+                {{ clarified }}
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="status-card bg-light">
+              <span class="data-label">💊 Detected from Medicine Strip</span>
+              <p
+                class="mb-0 fs-5 fw-medium text-dark"
+                style="white-space: pre-line"
+              >
+                {{ printed }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-4 d-flex align-items-center">
+          <span class="me-2">🧪</span> Verification Summary
+        </h5>
+        <div class="table-responsive">
+          <table class="table medicine-table align-middle">
+            <thead>
+              <tr>
+                <th class="border-0 px-4 py-3">Medicine Name</th>
+                <th class="border-0 py-3">Status</th>
+                <th class="border-0 py-3">Confidence</th>
+                <th class="border-0 py-3">Intended Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in verification %}
+              <tr>
+                <td class="px-4 py-3">
+                  <span class="fw-bold text-dark">{{ item.detected }}</span>
+                </td>
+                <td>
+                  {% if item.matched == 'Yes' %}
+                  <span
+                    class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3"
+                  >
+                    ● Matched
+                  </span>
+                  {% else %}
+                  <span
+                    class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3"
+                  >
+                    ● Mismatch
+                  </span>
+                  {% endif %}
+                </td>
+                <td style="min-width: 120px">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="small fw-bold">{{ item.score }}%</span>
+                    <div class="confidence-bar flex-grow-1">
+                      <div
+                        class="confidence-fill"
+                        style="width: {{ item.score }}%"
+                      ></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-muted small">{{ item.purpose }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="accordion mt-5" id="technicalDetails">
+          <div
+            class="accordion-item border-0 bg-light rounded-3 overflow-hidden"
+          >
+            <h2 class="accordion-header">
+              <button
+                class="accordion-button collapsed fw-semibold shadow-none bg-light"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#rawOCR"
+              >
+                🔍 View Raw Technical Data
+              </button>
+            </h2>
+            <div
+              id="rawOCR"
+              class="accordion-collapse collapse"
+              data-bs-parent="#technicalDetails"
+            >
+              <div class="accordion-body">
+                <span class="data-label">Original OCR Extraction</span>
+                <pre
+                  class="bg-white p-3 rounded border mb-0"
+                  style="font-size: 0.8rem"
+                >
+{{ pres_raw }}</pre
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a href="/dashboard" class="text-decoration-none fw-bold text-primary">
+        Go to Trends Dashboard →
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
